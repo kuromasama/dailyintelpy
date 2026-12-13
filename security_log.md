@@ -1,3 +1,127 @@
+# 🛡️ 資安戰情白皮書 (2026/12/13)
+
+本白皮書旨在彙整近期全球關鍵資安事件，提供深度技術分析與防禦建議，作為 AI 知識庫 (NotebookLM) 之訓練核心素材。本期聚焦於國家級 APT 攻擊、加密貨幣基礎設施漏洞、供應鏈入侵以及 AI 攻防的新興領域。
+
+---
+
+## 1. 👨‍💼 CISO 架構師總結
+
+在 2026 年末的資安版圖中，我們觀察到三個核心趨勢：
+1.  **地緣政治驅動的精準釣魚**：攻擊者利用自然災害與社會議題作為誘餌，其技術棧正從傳統惡意軟體轉向如 **Sliver** 等跨平台開源滲透框架，規避傳統 EDR 的特徵碼偵測。
+2.  **供應鏈與雲端基礎設施的脆弱性**：HashiCorp 與 Ledger 的事件再次敲響警鐘，即使是受信任的資安服務與硬體供應商，一旦其核心邏輯或雲端託管環境受損，將引發連鎖反應。
+3.  **AI 攻防的範式轉移**：攻擊端利用 AI 自動化作業的同時，防禦端開始探索利用低階邏輯（如 Tetris/Breakout 遊戲模式）干擾 AI 代理（Agent）的新型干擾技術，這標誌著「對抗式 AI」進入實踐階段。
+
+---
+
+## 2. 🌍 全球威脅深度列表
+
+| 標題 (Title) | 來源連結 |
+| :--- | :--- |
+| **中資背景駭客利用尼泊爾-西藏洪水誘餌進行 Sliver 釣魚攻擊，目標超過 200 人** (China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign) | [連結](https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html) |
+| **Ledger 敦促受影響用戶轉移資金，簽名漏洞風險威脅 8 款加密應用程式之私鑰** (Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys) | [連結](https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html) |
+| **HashiCorp 確認 HCP Terraform 遭入侵影響客戶，服務持續離線中** (HashiCorp Confirms HCP Terraform Breach Impacted Customers) | [連結](https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html) |
+| **EVE Online 資料外洩暴露玩家真實身份** (EVE Online data breach exposes players' real-world identities) | [連結](https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/) |
+| **AI 驅動的網路攻擊可被《俄羅斯方塊》與《打磚塊》遊戲模式干擾** (AI-powered cyberattacks can be disrupted by Tetris, Breakout) | [連結](https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/) |
+| **行動應用程式處於金融網路犯罪的最前線** (Mobile Apps Are on the Front Line of Financial Cybercrime) | [連結](https://www.bleepingcomputer.com/news/security/mobile-apps-are-on-the-front-line-of-financial-cybercrime/) |
+| **臺灣啟動碳排放交易試行平臺，2027年3月展開排放額度模擬拍賣** | [連結](https://www.ithome.com.tw/news/181260) |
+
+---
+
+## 3. 🎯 全面技術攻防演練
+
+### 3.1 中資背景 APT 利用 Sliver 框架之釣魚分析
+*   **🔍 技術原理**：攻擊者利用特定的社會工程學誘餌（如「尼泊爾-西藏洪水救援」文檔），誘導受害者執行惡意附件。本次攻擊的核心是 **Sliver C2 框架**。Sliver 是一個用 Go 語言編寫的跨平台植入框架，其生成的 Payload 具有高混淆性，並支援動態編譯（Dynamic Compilation）以生成獨特的二進位檔案。
+*   **⚔️ 攻擊向量**：電子郵件釣魚 (Phishing) -> 巨集/執行檔下載 (Dropper) -> Sliver 植入物 (Implant) -> C2 通訊。
+*   **🛡️ 防禦緩解**：
+    1.  部署具備行為分析功能的 EDR，針對 Sliver 典型的記憶體注入模式進行掃描。
+    2.  限制不明來源的 `.exe` 與 `.lnk` 檔案執行。
+    3.  強化對 Go 語言編譯之二進位檔案的審查。
+*   **🧠 名詞定義**：
+    *   **Sliver**: 一種開源、跨平台的紅隊測試與 C2（命令與控制）框架，被認為是 Cobalt Strike 的主要替代品。
+    *   **C2 (Command and Control)**：駭客用來與受感染系統通訊並下達指令的伺服器。
+
+### 3.2 Ledger 加密硬體錢包簽名漏洞
+*   **🔍 技術原理**：漏洞存在於 Ledger 與特定的 8 款加密應用程式（DApps）互動時的簽名邏輯。駭客可能利用「盲簽（Blind Signing）」或簽名過程中的數據劫持，使用戶在不知情的情況下簽署轉帳合約，導致私鑰雖然留在硬體內，但資產所有權被合法轉移。
+*   **⚔️ 攻擊向量**：供應鏈軟體更新劫持 (Library Injection) 或 應用程式接口 (API) 偽造。
+*   **🛡️ 防禦緩解**：
+    1.  用戶應立即停止使用受影響的 8 款 App。
+    2.  將資金轉移至全新的、未受污染的硬體錢包地址。
+    3.  禁用「盲簽」功能，強制要求所有交易數據必須在硬體螢幕上完全可見。
+*   **🧠 名詞定義**：
+    *   **Blind Signing**: 用戶在看不見完整合約細節的情況下進行數位簽名，是 DeFi 攻擊中常見的切入點。
+
+### 3.3 HashiCorp HCP Terraform 供應鏈入侵
+*   **🔍 技術原理**：HashiCorp 的 Cloud Platform (HCP) 遭入侵，導致 Terraform 的狀態檔案 (State Files) 可能被讀取。Terraform 狀態檔案通常包含明文的基礎設施秘密資訊 (Secrets)，如雲端供應商的 API Keys。
+*   **⚔️ 攻擊向量**：身分與存取管理 (IAM) 憑證洩漏，或 Terraform Cloud 內部服務的漏洞利用。
+*   **🛡️ 防禦緩解**：
+    1.  立即輪換 (Rotate) 所有存放在 Terraform 狀態中的 Secrets。
+    2.  啟用 Terraform 狀態檔案加密 (Encryption at Rest)。
+    3.  實施最小權限原則 (PoLP) 於 CI/CD 流水線。
+*   **🧠 名詞定義**：
+    *   **IaC (Infrastructure as Code)**: 透過程式碼管理基礎設施，如 Terraform，若管理平台被駭，等於整個數據中心控制權易手。
+
+### 3.4 EVE Online 數據外洩事件
+*   **🔍 技術原理**：遊戲開發商資料庫遭未經授權存取，外洩內容不僅包含帳號，更涉及玩家與真實身份（Real-world IDs）的關聯。這可能源於資料庫配置錯誤或 SQL 注入。
+*   **⚔️ 攻擊向量**：資料庫暴露或 API 鑑權失效。
+*   **🛡️ 防禦緩解**：
+    1.  玩家應立即更改密碼並啟用多因素驗證 (MFA)。
+    2.  企業應對敏感欄位實施去識別化 (De-identification)。
+*   **🧠 名詞定義**：
+    *   **Doxing**: 在網路上公開他人的私人資訊，通常具備惡意報復目的。
+
+### 3.5 AI 攻擊干擾技術：俄羅斯方塊防禦
+*   **🔍 技術原理**：研究發現，當 AI 代理 (AI Agent) 進行網路攻擊時，若目標環境突然出現大量不相關的隨機邏輯（如 Tetris 遊戲的數據流或 Breakout 的視覺變化），會導致 AI 的優化算法陷入區域極值或邏輯崩潰，從而中斷攻擊路徑。
+*   **⚔️ 攻擊向量**：AI 自動化掃描與漏洞利用工具。
+*   **🛡️ 防禦緩解**：
+    1.  在 Web HoneyPot 中加入誘餌 AI 邏輯。
+    2.  動態調整系統響應特徵，增加 AI 學習的雜訊。
+*   **🧠 名詞定義**：
+    *   **Adversarial Perturbation**: 對抗性擾動，指在輸入中加入微小變化，使 AI 模型產生錯誤判斷。
+
+### 3.6 行動端金融詐騙 (Mobile Financial Cybercrime)
+*   **🔍 技術原理**：惡意 App 利用 Android 的「無障礙服務 (Accessibility Services)」來監控螢幕內容與模擬點擊。這種技術被用於執行「覆蓋攻擊 (Overlay Attack)」，在真實銀行 App 上方顯示偽造登入介面。
+*   **⚔️ 攻擊向量**：側載 App (Sideloading) 或 第三方應用程式商店下載。
+*   **🛡️ 防禦緩解**：
+    1.  行動 App 應整合 RASP (Runtime Application Self-Protection) 技術。
+    2.  偵測設備是否開啟 ADB 調試或 Root 權限。
+*   **🧠 名詞定義**：
+    *   **Overlay Attack**: 覆蓋攻擊，透過在合法 App 上顯示惡意視窗來竊取憑證。
+
+### 3.7 臺灣碳排放交易試行平臺之安全考量
+*   **🔍 技術原理**：隨著平臺啟動，數位化的碳額度將成為新型「數位資產」。防禦重點在於防止「雙重計算 (Double Counting)」與確保交易帳本的不可篡改性。
+*   **⚔️ 攻擊向量**：Web API 操縱、交易紀錄篡改、金融系統內鬼存取。
+*   **🛡️ 防禦緩解**：
+    1.  導入零信任架構 (Zero Trust Architecture)。
+    2.  對交易行為實施異常檢測（Anomaly Detection）。
+*   **🧠 名詞定義**：
+    *   **ESG 資安**: 針對環境、社會與治理相關數據的完整性與真實性進行的保護工作。
+
+---
+
+## 4. 🔮 威脅趨勢與未來預測
+
+1.  **AI vs AI 的長期抗戰**：未來一年，攻擊端將使用 LLM 生成更具欺騙性的 Deepfake 釣魚語音，而防禦端則會部署 AI 防火牆進行即時識別。
+2.  **供應鏈攻擊轉向 IaC**：隨著企業雲端化，像 Terraform、Ansible 這樣的基礎設施程式碼將成為主要攻擊標靶。
+3.  **地緣政治資安化**：如尼泊爾事件所示，駭客將越來越頻繁地結合當地天災人禍進行認知作戰與間諜活動。
+
+---
+
+## 5. 🔗 參考文獻
+
+*   [China-Linked Hackers Use Nepal-Tibet Flood Lures](https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html)
+*   [Ledger Urges Affected Users to Move Funds](https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html)
+*   [HashiCorp Confirms HCP Terraform Breach](https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html)
+*   [EVE Online Data Breach Exposes Players' Identities](https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/)
+*   [AI-powered Cyberattacks Disrupted by Games](https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/)
+*   [Mobile Apps & Financial Cybercrime](https://www.bleepingcomputer.com/news/security/mobile-apps-are-on-the-front-line-of-financial-cybercrime/)
+*   [臺灣啟動碳排放交易試行平臺](https://www.ithome.com.tw/news/181260)
+
+---
+**白皮書版本：** v1.0 (2026/12/13)
+**編撰單位：** 資安戰情指揮中心 (SOC)
+
+==================================================
+
 # 🛡️ 資安戰情白皮書 (2026/12/12)
 
 這份白皮書旨在彙整 2026 年末最關鍵的資安威脅情資，特別針對 AI 驅動的自動化攻擊、無檔案惡意軟體以及供應鏈漏洞進行深度技術解析。本文件專為 NotebookLM 等 AI 知識庫設計，具備高資訊密度與結構化的技術細節，以供資安架構師與研究員進行檢索與學習。

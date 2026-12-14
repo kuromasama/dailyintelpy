@@ -1,3 +1,119 @@
+# 🛡️ 資安戰情白皮書 (2026/12/14)
+
+---
+
+## 1. 👨‍💼 CISO 架構師總結
+
+本次戰情觀察顯示，全球威脅態勢已從傳統的邊界攻防轉向 **「AI 開發環境鏈結攻擊」** 與 **「關鍵基礎設施韌性考驗」**。2026 年底的威脅環境具備以下特徵：
+
+1.  **AI 供應鏈成為首選目標**：針對前端構建工具 Vite 的漏洞攻擊，其目標精準指向 Claude Code 等 AI 代理工具，顯示駭客正試圖透過開發者的自動化工具植入後門，實現從代碼端到生產端的全線滲透。
+2.  **本土供應鏈攻擊頻發**：台灣多家上市櫃企業（如盈正、健策、誠研、Gogolook）接連傳出資安事件，顯示針對製造業與科技供應鏈的偵察與勒索活動處於高水位。
+3.  **治理與合規的碰撞**：Cloudflare 撤出比利時市場預示了跨國科技巨頭在隱私服務與地方監管（法庭命令）之間的衝突加劇。
+4.  **政府機關的 AI 賦能與安全**：台北市政府大規模推動 AI Agent，雖提升效率，但也帶來了資安管理邊界的無限擴張，對於 8 萬名員工的端點防護與帳號權限控管將是未來治理重心。
+
+---
+
+## 2. 🌍 全球威脅深度列表
+
+| 序號 | 標題 (中/英) | 來源 |
+| :--- | :--- | :--- |
+| 01 | **駭客利用 Vite 關鍵漏洞針對 Claude Code 與 Codex 植入後門** / Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex | The Hacker News |
+| 02 | **Mitel 於修補前發布修訂版 MiCollab 硬化腳本以應對漏洞遭利用** / Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws | The Hacker News |
+| 03 | **微軟發布 Windows 藍牙問題緊急修補程式** / Microsoft releases emergency fix for Windows Bluetooth issues | Bleeping Computer |
+| 04 | **Cloudflare 將於 1 月 2 日停止比利時 1.1.1.1 DNS 服務** / Cloudflare to stop its 1.1.1.1 DNS service in Belgium on January 2 | Bleeping Computer |
+| 05 | **盈正遭網路攻擊，已完成系統隔離與復原** | iThome |
+| 06 | **誠研立可得系統異常，萊爾富通路交易受阻** | iThome |
+| 07 | **Gogolook 程式碼管理平臺遭未經授權存取** | iThome |
+| 08 | **健策部分資訊系統遭攻擊，駭客宣稱取得資料** | iThome |
+| 09 | **專題：臺北市政府 AI 轉型之路與 Agent 應用擴張** | iThome |
+
+---
+
+## 3. 🎯 全面技術攻防演練
+
+### 1️⃣ Vite 關鍵漏洞攻擊 (針對 AI 開發工具)
+*   **🔍 技術原理**：Vite 在開發模式下的熱更新 (HMR, Hot Module Replacement) 或伺服器中介軟體存在路徑穿越 (Path Traversal) 或 SSRF 漏洞。由於 AI 編碼助手（如 Claude Code）常在本地環境與 IDE 深度整合，駭客透過惡意建構腳本觸發漏洞，讀取環境變數（.env）或 SSH Keys。
+*   **⚔️ 攻擊向量**：開發者下載惡意開源套件 -> 啟動 Vite Dev Server -> 觸發腳本讀取敏感資訊 -> 透過 Webhook 將開發權限回傳駭客。
+*   **🛡️ 防禦緩解**：
+    1.  將 Vite 升級至最新修正版本。
+    2.  限制 Dev Server 僅監聽 `localhost`，嚴禁 `0.0.0.0`。
+    3.  使用 Sandbox 環境運行 AI 編碼工具。
+*   **🧠 名詞定義**：**Vite** (一款新型前端開發構建工具)；**Claude Code** (Anthropic 推出的 CLI AI 編碼工具)。
+
+### 2️⃣ Mitel MiCollab 硬化腳本事件
+*   **🔍 技術原理**：該漏洞涉及 MiCollab 協作平台的邊際閘道元件。由於漏洞尚未完全修補 (Patching)，Mitel 採取「硬化 (Hardening)」策略，透過腳本關閉不必要的通訊埠或限制特定 API 呼叫。
+*   **⚔️ 攻擊向量**：駭客利用已知的未修補漏洞進行遠端代碼執行 (RCE)，試圖進入企業內部通訊網路。
+*   **🛡️ 防禦緩解**：立即執行官方提供的修訂版 `Hardening Script`；監測所有通訊協定中的異常流量。
+*   **🧠 名詞定義**：**Hardening Script** (系統硬化腳本，用於關閉潛在攻擊路徑的防禦腳本)。
+
+### 3️⃣ Windows 藍牙緊急修補
+*   **🔍 技術原理**：Windows 藍牙堆疊 (Bluetooth Stack) 存在競爭條件 (Race Condition) 漏洞，可能導致本地提權 (LPE) 或在特定條件下的遠端阻斷服務 (DoS)。
+*   **⚔️ 攻擊向量**：鄰近攻擊者利用特製的藍牙封包發送到目標設備，引發緩衝區溢位或記憶體錯誤。
+*   **🛡️ 防禦緩解**：透過 Windows Update 安裝 KB 緊急更新；在非必要時關閉藍牙功能。
+*   **🧠 名詞定義**：**Emergency Fix** (緊急修補，針對正在被利用或極高風險漏洞的非例行更新)。
+
+### 4️⃣ Cloudflare 比利時 DNS 停權
+*   **🔍 技術原理**：非技術漏洞，而是法律合規問題。比利時法院要求 DNS 服務商過濾特定非法網站，Cloudflare 堅持 1.1.1.1 作為隱私保護工具不應進行內容過濾，遂決定停止該區服務。
+*   **⚔️ 攻擊向量**：此舉可能導致依賴 Cloudflare 的安全解析之用戶轉向安全性較低的 ISP DNS，增加被進行 DNS 劫持 (Hijacking) 的風險。
+*   **🛡️ 防禦緩解**：比利時境內企業應尋求其他支援加密 DNS (DoH/DoT) 且合規的服務提供商。
+*   **🧠 名詞定義**：**DNS Over HTTPS (DoH)** (透過 HTTPS 加密傳輸 DNS 查詢)。
+
+### 5️⃣ 盈正 (Ablerex) 網路攻擊
+*   **🔍 技術原理**：此類工業電源廠商常遭勒索軟體鎖定。攻擊通常始於 VPN 漏洞或釣魚郵件。
+*   **⚔️ 攻擊向量**：初期訪問 (Initial Access) -> 內網橫移 (Lateral Movement) -> 資料加密。
+*   **🛡️ 防禦緩解**：實施網路隔離 (Segmentation)，盈正已完成隔離並確認無資安外洩證據，應持續進行日誌稽核。
+*   **🧠 名詞定義**：**隔離 (Isolation)** (切斷受感染系統與主網路的連結以防止擴散)。
+
+### 6️⃣ 誠研立可得 (HiTi) 系統異常
+*   **🔍 技術原理**：涉及分佈式終端 (Kiosk) 的伺服器中斷。可能是後端資料庫遭 DDoS 或 API 閘道故障。
+*   **⚔️ 攻擊向量**：針對供應鏈服務端的資源耗盡攻擊，導致全台萊爾富通路無法進行即時交易。
+*   **🛡️ 防禦緩解**：增加系統冗餘度 (Redundancy) 與負載平衡，部署 WAF 以攔截惡意 API 請求。
+*   **🧠 名詞定義**：**Kiosk** (公共資訊服務機台)；**DDoS** (分散式阻斷服務攻擊)。
+
+### 7️⃣ Gogolook (Whoscall) 程式碼平臺事件
+*   **🔍 技術原理**：駭客透過「未經授權存取」進入其 Git 或 CI/CD 平臺。常見原因為開發者帳號未開啟 MFA 或 API Token 洩漏。
+*   **⚔️ 攻擊向量**：Credential Stuffing (撞庫攻擊) 或 Git 倉庫權限配置錯誤。
+*   **🛡️ 防禦緩解**：強制執行全體員工 MFA；實施 Least Privilege (最小權限原則)；檢查所有 Source Code 是否包含敏感硬編碼密鑰。
+*   **🧠 名詞定義**：**CI/CD Platform** (持續整合/持續部署平臺，開發核心)。
+
+### 8️⃣ 健策 (Kenmec) 系統攻擊與資料外洩
+*   **🔍 技術原理**：駭客組織聲稱取得資料，通常伴隨雙重勒索 (Double Exfiltration)。技術上涉及對文件伺服器 (SMB) 或雲端儲存空間的非法導出。
+*   **⚔️ 攻擊向量**：針對高階管理人員的魚叉式釣魚 (Spear Phishing) 以獲取特權帳號。
+*   **🛡️ 防禦緩解**：部署全路徑數據加密；建立異地備援；監控大量資料匯出的流量警示。
+*   **🧠 名詞定義**：**雙重勒索** (加密資料的同時，威脅將盜取的資料公開)。
+
+### 9️⃣ 臺北市政府 AI 轉型與擴散篇
+*   **🔍 技術原理**：臺北市政府利用 GenAI Agent 處理政務，涉及檢索增強生成 (RAG) 技術。當應用擴及 8 萬人時，API Token 的調用安全與 prompt 注入 (Injection) 防範成為重點。
+*   **⚔️ 攻擊向量**：Prompt Injection (提示詞注入) 可能導致 AI Agent 洩露機密政務文件或繞過權限檢查。
+*   **🛡️ 防禦緩解**：建立「AI 護欄 (Guardrails)」；對所有 Agent 輸入進行內容過濾；實施角色基準存取控制 (RBAC)。
+*   **🧠 名詞定義**：**AI Agent** (具有執行任務能力的 AI 代理)；**RAG** (結合外部知識庫的生成技術)。
+
+---
+
+## 4. 🔮 威脅趨勢與未來預測
+
+1.  **AI 蠕蟲 (AI Worms) 的雛形**：Vite 漏洞與 Claude Code 的關聯暗示，未來駭客可能開發出能透過 AI 自動編碼工具自我複製並傳播的惡意代碼。
+2.  **供應鏈攻擊自動化**：隨著 AI 應用的普及，駭客將利用 AI 掃描 Github、GitLab 上的配置錯誤，針對全球軟體供應鏈進行「秒級」的零日漏洞利用。
+3.  **地緣政治下的數位脫鉤**：Cloudflare 在比利時的撤退，預示著未來網路安全服務將出現「區域化」現象，企業必須因應不同國家的隱私法規調整資安架構。
+4.  **智慧城市 AI 治理風險**：臺北市政府的模式將成為範例，但 8 萬人的 AI 使用權限將成為巨大的攻擊表面。未來會出現專門針對政府 AI 邏輯漏洞的「決策干擾型攻擊」。
+
+---
+
+## 5. 🔗 參考文獻
+
+*   [Attackers Exploit Critical Vite Bug to Plant Backdoor](https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html)
+*   [Mitel Issues Revised MiCollab Hardening Script](https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html)
+*   [Microsoft releases emergency fix for Windows Bluetooth issues](https://www.bleepingcomputer.com/news/microsoft/microsoft-releases-emergency-fix-for-windows-bluetooth-issues/)
+*   [Cloudflare to stop its 1.1.1.1 DNS service in Belgium](https://www.bleepingcomputer.com/news/security/cloudflare-to-stop-its-1111-dns-service-in-belgium-on-january-2/)
+*   [盈正遭網路攻擊 iThome 報導](https://www.ithome.com.tw/news/181290)
+*   [誠研立可得系統異常 iThome 報導](https://www.ithome.com.tw/news/181288)
+*   [Gogolook 程式碼管理平臺遭未經授權存取 iThome 報導](https://www.ithome.com.tw/news/181286)
+*   [健策部分資訊系統遭攻擊 iThome 報導](https://www.ithome.com.tw/news/181285)
+*   [臺北市政府 AI 轉型之路專題](https://www.ithome.com.tw/article/181249)
+*   [臺北市政府 AI 無門檻擴散篇](https://www.ithome.com.tw/news/179779)
+
+==================================================
+
 # 🛡️ 資安戰情白皮書 (2026/12/13)
 
 本白皮書旨在彙整近期全球關鍵資安事件，提供深度技術分析與防禦建議，作為 AI 知識庫 (NotebookLM) 之訓練核心素材。本期聚焦於國家級 APT 攻擊、加密貨幣基礎設施漏洞、供應鏈入侵以及 AI 攻防的新興領域。

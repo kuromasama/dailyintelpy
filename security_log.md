@@ -1,3 +1,115 @@
+# 🛡️ 資安戰情白皮書 (2026/12/21)
+
+本白皮書旨在提供當前全球資安威脅的深度掃描，分析國家級攻擊、核心系統漏洞、邊界防護失效以及 AI 治理的新興趨勢，為企業決策者與技術架構師提供戰術指導。
+
+---
+
+## 1. 👨‍💼 CISO 架構師總結
+
+在 2026 年末的資安版圖中，我們觀察到三個關鍵轉向：
+1.  **國家級威脅常態化**：針對能源等關鍵基礎設施（CII）的攻擊不再只是威懾，而是具備長期滲透與破壞能力的實戰演練。俄羅斯背景的攻擊行動顯示，供應鏈與憑證竊取仍是突破邊界的利器。
+2.  **核心元件的信任危機**：Linux 核心 eBPF 的大規模安全稽核提醒我們，越是接近系統底層、功能越強大的虛擬化技術，其潛在的攻擊面（Attack Surface）越深不可測。
+3.  **邊界設備成為突破口**：傳統防火牆不再是避風港。駭客利用零時差漏洞（Zero-day）直接竄改規則，將防護牆轉化為攻擊跳板。
+4.  **AI 安全的軍備競賽**：隨著企業部署 AI 代理（AI Agents），安全防護已從單純的代碼掃描轉向「執行階段」的行為監測與治理。
+
+**戰略建議**：落實「零信任架構 (Zero Trust)」，加強對內核級元件的監控，並將 AI 安全治理納入併購與開發流程的標準環節。
+
+---
+
+## 2. 🌍 全球威脅深度列表
+
+| 序號 | 標題 (繁體中文) | Title (English) |
+| :--- | :--- | :--- |
+| 1 | 駭客因針對美國能源部門發動俄羅斯支持的攻擊而被判刑 | Hacker sentenced for Russian-backed attacks on U.S. energy sector |
+| 2 | Linux eBPF 獨立安全稽核發現 25 項問題，16 項高風險問題全數在上游完成修補 | Linux eBPF audit finds 25 issues, 16 high-risk issues fixed upstream |
+| 3 | 歐盟網路安全局示警防火牆遭駭風險，駭客利用零時差漏洞竄改防火牆規則並植入後門 | ENISA warns of firewall hacking risk, zero-day exploits used to alter rules and plant backdoors |
+| 4 | 資安治理平臺業者 Vanta 併購 Pillar Security，強化 AI 代理安全測試與執行階段防護能力 | Vanta acquires Pillar Security to bolster AI agent security testing and runtime protection |
+
+---
+
+## 3. 🎯 全面技術攻防演練
+
+### 🛡️ 案例一：俄羅斯背景之能源部門攻擊案
+*   **🔍 技術原理**：此類攻擊通常被歸類為 APT (進階持續性威脅)。攻擊者利用專門開發的惡意軟體（如 Havex 或 BlackEnergy 變種），針對工業控制系統 (ICS) 與數據採集與監控系統 (SCADA) 進行滲透。其核心在於打破 IT 與 OT (營運技術) 的隔離牆。
+*   **⚔️ 攻擊向量**：
+    1.  **魚叉式網路釣魚 (Spear-phishing)**：針對能源公司工程師發送含有惡意腳本的郵件。
+    2.  **水坑攻擊 (Watering Hole)**：感染工程師常訪問的工業論壇或技術網站。
+    3.  **憑證填充 (Credential Stuffing)**：利用外洩的 VPN 憑證進入內部企業網路。
+*   **🛡️ 防禦緩解**：
+    1.  **多因素認證 (MFA)**：在所有存取 ICS 網路的入口強制執行物理金鑰 MFA。
+    2.  **網路分段 (Segmentation)**：落實 ISA/IEC 62443 標準，嚴格隔離 OT 與 IT 網路。
+    3.  **異常流量偵測**：監控通訊協定（如 Modbus, DNP3）中異常的讀寫指令。
+*   **🧠 名詞定義**：
+    *   **ICS (Industrial Control Systems)**：用於控制工業生產過程的硬體與軟體組合。
+    *   **Credential Harvesting**：大量蒐集使用者帳號密碼的過程。
+
+---
+
+### 🛡️ 案例二：Linux eBPF 核心組件安全稽核
+*   **🔍 技術原理**：eBPF (Extended Berkeley Packet Filter) 允許在不更改核心原始碼的情況下，在 Linux 核心中執行沙盒程式。這雖然提升了觀測性與效能，但其「驗證器 (Verifier)」若存在邏輯缺陷，會導致程式逃逸出沙盒，獲得核心權限。
+*   **⚔️ 攻擊向量**：
+    1.  **驗證器繞過 (Verifier Bypass)**：建構特製的 eBPF 位元碼，騙過驗證器使其誤判記憶體存取範圍。
+    2.  **越界讀寫 (OOB Read/Write)**：利用 eBPF Map 的邊界處理錯誤，讀取或竄改核心記憶體。
+    3.  **權限提升 (Privilege Escalation)**：普通使用者透過掛載惡意 eBPF 程式，取得 Root 權限。
+*   **🛡️ 防禦緩解**：
+    1.  **及時更新內核**：此稽核發現的 16 項高風險漏洞已在上游修補，必須更新至最新 LTS 版本。
+    2.  **限制 `CAP_BPF` 權限**：非必要不賦予普通程序 BPF 操作權限。
+    3.  **啟用 `unprivileged_bpf_disabled`**：在核心參數中禁用非特權使用者的 eBPF。
+*   **🧠 名詞定義**：
+    *   **eBPF Verifier**：在 eBPF 程式執行前，檢查其是否會導致核心崩潰或非法記憶體存取的關鍵機制。
+    *   **JIT (Just-In-Time) Compiler**：將 eBPF 位元碼即時編譯為機器碼的過程。
+
+---
+
+### 🛡️ 案例三：歐盟網路安全局 (ENISA) 示警防火牆零時差漏洞
+*   **🔍 技術原理**：防火牆通常位於網路的最邊緣，暴露在公網。駭客發現防火牆作業系統（Firmware）在處理封裝協議（如 SSL VPN 或 HTTP 管理介面）時存在緩衝區溢位或邏輯漏洞，進而執行遠端代碼 (RCE)。
+*   **⚔️ 攻擊向量**：
+    1.  **零時差漏洞利用 (Zero-day Exploitation)**：在廠商發布修補程式前，利用未公開漏洞直接獲取防火牆控制權。
+    2.  **規則竄改**：駭客進入管理介面，悄悄新增「准許特定外部 IP 存取內部核心資料庫」的規則。
+    3.  **後門植入**：在韌體層級植入 Rootkit，即使重啟設備，駭客依然保有存取權。
+*   **🛡️ 防禦緩解**：
+    1.  **關閉非必要外露介面**：嚴禁將防火牆的管理介面暴露於公網。
+    2.  **硬體防護稽核**：定期匯出並比對防火牆規則設定檔，檢查是否有異常變動。
+    3.  **部署虛擬補丁 (Virtual Patching)**：在 IPS 上啟用偵測已知零時差攻擊特徵的規則。
+*   **🧠 名詞定義**：
+    *   **Zero-day Vulnerability**：指軟體開發者尚未得知、或已知但尚未修補的軟體漏洞。
+    *   **Edge Device**：位於企業內部網路與外部公網交界的網路設備。
+
+---
+
+### 🛡️ 案例四：Vanta 併購 Pillar Security 與 AI 安全自動化
+*   **🔍 技術原理**：隨著 LLM (大語言模型) 整合進企業流程形成 AI 代理 (AI Agents)，新的攻擊面隨之產生。AI 代理可能因為「提示詞注入 (Prompt Injection)」而誤執行惡意指令，例如刪除資料庫或洩漏敏感個資。
+*   **⚔️ 攻擊向量**：
+    1.  **提示詞注入 (Prompt Injection)**：惡意使用者輸入特定指令，誘導 AI 忽略原本的安全限制。
+    2.  **模型劫持 (Model Hijacking)**：將 AI 代理當作跳板，要求其執行掃描內部網路等未授權行為。
+    3.  **敏感資料外洩**：AI 在執行過程中，無意間將訓練資料中的機敏資訊回傳給使用者。
+*   **🛡️ 防禦緩解**：
+    1.  **執行階段防護 (Runtime Protection)**：監測 AI 代理的輸出入行為，一旦發現異常邏輯（如存取不相干檔案）即刻攔截。
+    2.  **紅隊測試 (AI Red Teaming)**：模擬駭客輸入，測試 AI 代理的邊界防禦力。
+    3.  **資安治理平臺整合**：將 AI 的合規性掃描納入如 Vanta 這類的 GRC 平臺。
+*   **🧠 名詞定義**：
+    *   **AI Agent (AI 代理)**：具備自主規劃能力與執行能力的 AI 系統，能操作外部 API 或軟體。
+    *   **GRC (Governance, Risk, and Compliance)**：企業治理、風險管理與合規性。
+
+---
+
+## 4. 🔮 威脅趨勢與未來預測
+
+1.  **內核級 Rootkit 捲土重來**：隨著 eBPF 等技術普及，駭客將開發出更隱蔽、更難被察覺的內核級惡意軟體，繞過現有的 EDR (端點偵測與回應) 系統。
+2.  **針對 AI 供應鏈的精準打擊**：未來的攻擊可能不是直接攻擊企業，而是攻擊企業使用的 AI 模型權重檔或預訓練數據集（Data Poisoning）。
+3.  **自動化漏洞挖掘技術成熟**：駭客將使用專屬 LLM 進行自動化漏洞挖掘，這意味著零時差漏洞的發現速度將遠超廠商修補的速度。
+
+---
+
+## 5. 🔗 參考文獻
+
+*   [Hacker sentenced for Russian-backed attacks on U.S. energy sector](https://www.bleepingcomputer.com/news/security/hacker-sentenced-for-russian-backed-attacks-on-us-energy-sector/)
+*   [Linux eBPF獨立安全稽核發現25項問題，16項高風險問題全數在上游完成修補](https://www.ithome.com.tw/news/181461)
+*   [歐盟網路安全局示警防火牆遭駭風險，駭客利用零時差漏洞竄改防火牆規則並植入後門](https://www.ithome.com.tw/news/181435)
+*   [資安治理平臺業者Vanta併購Pillar Security，強化AI代理安全測試與執行階段防護能力](https://www.ithome.com.tw/news/181300)
+
+==================================================
+
 # 🛡️ 資安戰情白皮書 (2026/12/20)
 
 本報告旨在提供給資安架構師、技術決策者及 AI 知識庫 (NotebookLM) 訓練使用，針對 2026 年末發生的重大資安事件進行深度技術拆解與策略佈局。

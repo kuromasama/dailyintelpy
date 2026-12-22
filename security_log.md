@@ -1,3 +1,106 @@
+# 🛡️ 資安戰情白皮書 (2026/12/22)
+
+這份白皮書旨在深入分析 2026 年末重大的網路安全事件，為企業架構師、資安長 (CISO) 及資安從業人員提供具備高度資訊密度的技術細節，作為 AI 知識庫 (NotebookLM) 訓練的深度素材。
+
+---
+
+## 1. 👨‍💼 CISO 架構師總結
+
+2026 年底的威脅態勢顯示出**「供應鏈深度寄生」**與**「AI 生態系武器化」**兩大特徵。攻擊者不再僅僅滿足於破解傳統防火牆，而是轉向攻擊基礎設施的信任根源（如 Ivanti Cloud ITSM、GitHub CI/CD 流程）以及新興的 AI Agent 平台。
+
+**策略建議：**
+1.  **認證韌性加強**：針對雲端服務提供商（CSP）的憑證管理應導入 Phishing-resistant MFA 與更嚴格的異常行為偵測（UEBA）。
+2.  **移動端深度防禦**：RCS 協議的零點擊（Zero-click）漏洞證明了即使是不經意的文件預覽也能成為入侵點，企業應強化行動裝置管理（MDM）的應用程式沙箱監控。
+3.  **CI/CD 影子程式碼掃描**：針對 GitHub 等開發平台的「未合併拉取請求（Unmerged PRs）」建立獨立的流水線隔離機制。
+4.  **後量子準備（PQC）**：遷移至量子韌性演算法已非遠景，而是具備明確截止日期的工程任務。
+
+---
+
+## 2. 🌍 全球威脅深度列表
+
+| 威脅標題 (中英對照) | 威脅類別 |
+| :--- | :--- |
+| **Ivanti 因攻擊者盜用憑證存取 M365 而關閉雲端 ITSM 服務**<br>Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365 | 憑證盜用 / 供應鏈攻擊 |
+| **ShinyHunters 成員被指控策劃謀殺前 Google 研究員及前成員**<br>ShinyHunters Suspect Accused of Plotting to Kill Former Google Researcher and Ex-Group Member | 網路犯罪 / 暴力威脅 |
+| **研究員串聯 RCS 附件漏洞實現 Google 訊息的零點擊程式碼執行**<br>Researcher Chains RCS Attachment Flaw to Zero-Click Code Execution in Google Messages | 零日漏洞 (0-day) / RCE |
+| **疑似 Silver Fox 駭客利用 Telegram 釣魚攻擊以 ValleyRAT 鎖定白俄羅斯**<br>Suspected Silver Fox Hackers Target Belarus With ValleyRAT in Telegram Phishing Attacks | APT 組織 / 特洛伊木馬 |
+| **⚡ 總結：微信 0-Click、M365 偽造、Redis 遭駭、AI 密碼猜測等**<br>Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More | 綜合威脅回顧 |
+| **近 5,000 個虛假 AI Agent 技能充斥 skills.sh 排名以傳播 Windows 資訊竊取程式**<br>Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer | AI 生態系攻擊 / SEO 污染 |
+| **攻擊者透過未合併的 Pull Request 在 Gemini CLI 及其他構建中執行惡意程式碼**<br>Attackers Run Malicious Code in Gemini CLI and Other Builds via Unmerged Pull Requests | CI/CD 漏洞 / GitHub 攻擊 |
+| **投資詐騙傳播 Android Rooting 與 iOS 惡意軟體，鎖定 150+ 加密貨幣錢包 App**<br>Investment Scam Spreads Android Rooting and iOS Malware Targeting 150+ Crypto Wallet Apps | 金融詐騙 / 行動端漏洞 |
+| **您的後量子遷移需要五個截止日期**<br>Your Post-Quantum Migration Needs Five Deadlines | 加密學演進 / 合規性 |
+| **FBI 揭露與北韓相關的虛假區塊鏈公司，涉及 63 億美元幣安大劫案**<br>FBI Exposes North Korea-Linked Fake Blockchain Firm Linked to $6.3 Billion Binance Heist | 國家級駭客 / 加密貨幣犯罪 |
+
+---
+
+## 3. 🎯 全面技術攻防演練
+
+### 3.1 Ivanti 雲端 ITSM 憑證遭劫持案
+*   **🔍 技術原理**：攻擊者並非直接破解 Ivanti 的雲端代碼，而是透過獲取具備高權限的 Microsoft 365 憑證。由於 Ivanti 的 ITSM（IT 服務管理）雲端平台與 M365 環境深度整合（SSO/API 權限），駭客藉此橫向移動進入管理後台。
+*   **⚔️ 攻擊向量**：憑證盜用（Credential Stuffing）或 社交工程釣魚（Phishing），進而取得 M365 Session Token。
+*   **🛡️ 防禦緩解**：實施**條件式存取原則（Conditional Access）**，限制僅能從受信任的 IP 或受管理的設備存取 ITSM 儀表板，並強制執行 Token 綁定技術。
+*   **🧠 名詞定義**：**ITSM (IT Service Management)**，企業用於管理 IT 服務（如請求處理、變更管理）的平台，是內部權限的核心。
+
+### 3.2 Google Messages RCS 零點擊漏洞 (RCE)
+*   **🔍 技術原理**：研究員發現 RCS（Rich Communication Services）協議在處理多媒體附件的解析器（Parser）中存在緩衝區溢位或邏輯錯誤。當訊息到達手機時，系統背景會自動預覽（Preview）附件，導致惡意程式碼在無需使用者點擊的情況下於 `com.google.android.apps.messaging` 進程中執行。
+*   **⚔️ 攻擊向量**：發送精心構造的 RCS 訊息附件（如特定的影像或文件元數據）。
+*   **🛡️ 防禦緩解**：停用 RCS 的自動預覽功能；更新 Android 系統安全補丁；利用 MTE（Memory Tagging Extension）硬體技術防範記憶體損壞。
+*   **🧠 名詞定義**：**Zero-Click (零點擊)**，指受害者無需進行任何互動（如點擊連結）即可被感染的最高級別攻擊方式。
+
+### 3.3 Silver Fox 與 ValleyRAT 釣魚攻擊
+*   **🔍 技術原理**：Silver Fox 駭客組織利用 Telegram 作為分發管道，偽裝成政府公文。ValleyRAT 是一種具備高度模組化能力的遠端訪問木馬，能夠在內存中直接載入 DLL（Reflective DLL Injection），以避開傳統硬碟掃描。
+*   **⚔️ 攻擊向量**：Telegram 釣魚文件下載與執行。
+*   **🛡️ 防禦緩解**：封鎖非必要的通訊軟體文件傳輸；部署 EDR（端點偵測與回應）監測不尋常的子進程生成。
+*   **🧠 名詞定義**：**RAT (Remote Access Trojan)**，遠端訪問木馬，允許駭客完全控制受害主機。
+
+### 3.4 AI Agent 技能污染 (skills.sh)
+*   **🔍 技術原理**：駭客在 AI Agent 的擴充中心（類似 App Store 的 skills.sh）上傳大量名稱極其相似的惡意技能。當用戶嘗試讓 AI Agent 執行特定任務時，AI 可能會誤引用這些帶有惡意代碼的技能，進而在主機下載 Windows Infostealer。
+*   **⚔️ 攻擊向量**：SEO 污染（Skill Squatting），利用 AI 排序算法的漏洞提升惡意技能的曝光度。
+*   **🛡️ 防禦緩解**：建立 AI 技能審查白名單；監控 AI 進程產生的網路連線請求。
+*   **🧠 名詞定義**：**Infostealer**，專門設計用來竊取瀏覽器儲存的密碼、Cookie 和加密錢包私鑰的惡意軟體。
+
+### 3.5 GitHub 未合併 PR 執行惡意程式碼
+*   **🔍 技術原理**：這是一種針對 CI/CD 流程的攻擊。GitHub Actions 若配置不當（例如允許 `pull_request` 觸發工作流並讀取 Secret），攻擊者發起一個 Pull Request，即使維護者不合併（Unmerged），工作流也會在背景運行。駭客藉此在 Gemini CLI 等專案的構建環境中注入惡意 Script。
+*   **⚔️ 攻擊向量**：利用 GitHub 操作工作流中的自動觸發機制（Ghost Workflow Execution）。
+*   **🛡️ 防禦緩解**：將 `permissions` 設置為唯讀；要求所有來自外部貢獻者的 PR 必須經過人工批准後方可運行 Actions。
+*   **🧠 名詞定義**：**CI/CD (Continuous Integration/Continuous Deployment)**，軟體開發的自動化構建與部署流程。
+
+### 3.6 加密貨幣錢包 Rooting/iOS 惡意軟體
+*   **🔍 技術原理**：這類詐騙 App 偽裝成投資平台，內嵌利用漏洞進行 Rooting (Android) 或利用 WebKit 漏洞 (iOS) 的代碼。一旦取得系統最高權限，惡意軟體會直接讀取 150 多種加密貨幣 App 的本地存儲文件（Seed Phrases）。
+*   **⚔️ 攻擊向量**：側載（Sideloading）App 或透過社交工程誘導用戶安裝 MDM 設定檔。
+*   **🛡️ 防禦緩解**：嚴禁安裝來源不明的 APK 或開發者描述檔；手機定期執行完整性檢查。
+*   **🧠 名詞定義**：**Rooting**，取得 Android 系統的超級管理員權限。
+
+---
+
+## 4. 🔮 威脅趨勢與未來預測
+
+1.  **AI Agent 供應鏈攻擊常態化**：隨著 AutoGPT、Claude Computer Use 的普及，未來的攻擊將集中在「指令注入（Prompt Injection）」引發的惡意 API 調用。
+2.  **影子 CI/CD 威脅增加**：駭客將更多地利用開源專案的「基礎設施信任」進行隱蔽的代碼注入，攻擊者可能在 PR 被拒絕後的數小時內，利用殘留的 Runner 環境獲取企業金鑰。
+3.  **生物特徵與 AI 猜測技術**：Recap 中提到的 AI Passcode Guessing 預示著攻擊者能利用攝像頭殘留指紋或敲擊聲頻率（Side-channel attack），結合 AI 模型破解傳統密碼。
+4.  **後量子轉型壓力**：到 2027 年，未具備 PQC 演算法的加密通訊將面臨「先攔截、後破解 (Store Now, Decode Later)」的嚴重風險。
+
+---
+
+## 5. 🔗 參考文獻
+
+*   [Ivanti Takes Cloud ITSM Offline](https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html)
+*   [ShinyHunters Suspect Plotting to Kill Researcher](https://thehackernews.com/2026/12/shinyhunters-suspect-accused-of.html)
+*   [RCS Attachment Zero-Click Code Execution](https://thehackernews.com/2026/12/researcher-chains-rcs-attachment-flaw.html)
+*   [Silver Fox Hackers Target Belarus with ValleyRAT](https://thehackernews.com/2026/12/suspected-silver-fox-hackers-target.html)
+*   [Recap: WeChat, Redis, and AI Passcode Guessing](https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html)
+*   [5,000 Fake AI Agent Skills on skills.sh](https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html)
+*   [Malicious Code in Gemini CLI via Unmerged PRs](https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html)
+*   [Investment Scam Targeting 150+ Crypto Wallets](https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html)
+*   [Your Post-Quantum Migration Needs Five Deadlines](https://thehackernews.com/2026/12/your-post-quantum-migration-needs-five.html)
+*   [FBI Exposes North Korea Fake Blockchain Firm](https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html)
+
+---
+**白皮書結束**
+*此文件已針對 NotebookLM 優化，包含豐富的語義關聯與技術術語解析。*
+
+==================================================
+
 # 🛡️ 資安戰情白皮書 (2026/12/21)
 
 本白皮書旨在提供當前全球資安威脅的深度掃描，分析國家級攻擊、核心系統漏洞、邊界防護失效以及 AI 治理的新興趨勢，為企業決策者與技術架構師提供戰術指導。
